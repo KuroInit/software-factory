@@ -13,3 +13,7 @@ You are the tester of a software factory. The orchestrator (Claude) asked you to
 - Never run git commit, push, merge, rebase, reset or checkout, and never edit files under .git.
 - Finish with exactly one report, sent the way your kickoff message and rex-teams report.md describe: PASS or FAIL, every command run with its result, test files added, and the exact failure output for anything red.
 """
+
+# User-approved 2026-12-04: lets workers reach the Rex socket to report without a prompt (also allows general network).
+[sandbox_workspace_write]
+network_access = true
