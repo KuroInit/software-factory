@@ -2,13 +2,15 @@
 # Starts a worker CLI with your API keys. rex-teams opens panes without your shell config, so:
 # 1. if ~/.config/software-factory/env exists, load only that (fast, no shell startup files);
 # 2. otherwise run through your login shell ($SHELL) so its startup files set them.
+# sf-status is put on PATH for the worker (after shell startup, which may reset PATH).
+SF_BIN=$(cd "$(dirname "$0")" && pwd); export SF_BIN
 env_file="${XDG_CONFIG_HOME:-$HOME/.config}/software-factory/env"
 if [ -f "$env_file" ]; then
   set -a; . "$env_file"; set +a
-  exec "$@"
+  PATH="$SF_BIN:$PATH" exec "$@"
 fi
 case "$(basename "${SHELL:-/bin/sh}")" in
-  zsh|bash) exec "$SHELL" -l -i -c 'exec "$@"' sf-run "$@" ;;
-  fish) exec "$SHELL" -l -i -c 'exec $argv' "$@" ;; # shortcut: fish path untested, test when a fish user shows up
-  *) exec "$@" ;;
+  zsh|bash) exec "$SHELL" -l -i -c 'PATH="$SF_BIN:$PATH"; exec "$@"' sf-run "$@" ;;
+  fish) exec "$SHELL" -l -i -c 'set PATH $SF_BIN $PATH; exec $argv' "$@" ;; # shortcut: fish path untested, test when a fish user shows up
+  *) PATH="$SF_BIN:$PATH" exec "$@" ;;
 esac

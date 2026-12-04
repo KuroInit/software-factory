@@ -1,5 +1,8 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(sf-status:*)"
+    ],
     "ask": [
       "Bash(git push:*)",
       "Bash(git merge:*)",

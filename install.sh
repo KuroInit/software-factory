@@ -13,6 +13,7 @@ ASK=1; [ "${1:-}" = "--defaults" ] && ASK=0
 SF_ORCH_MODEL=opus;  SF_ORCH_EFFORT=high
 SF_CODER_CLI=codex;  SF_CODER_MODEL=gpt-6.2-sol; SF_CODER_EFFORT=medium; SF_CODER_CMD=
 SF_TESTER_CLI=codex; SF_TESTER_MODEL=gpt-6.2-sol; SF_TESTER_EFFORT=medium; SF_TESTER_CMD=
+SF_REVIEWER_MODEL=sonnet; SF_REVIEWER_EFFORT=high
 SF_GIT_MODEL=haiku
 # shellcheck disable=SC1090
 [ -f "$CONF" ] && . "$CONF"
@@ -104,6 +105,8 @@ if [ "$ASK" = 1 ]; then
   pick SF_ORCH_MODEL "  model:" "${CLAUDE_MODELS[@]}"; pick SF_ORCH_EFFORT "  effort:" "${CLAUDE_EFFORTS[@]}"
   echo; echo "Coder (writes the code):"; worker CODER
   echo; echo "Tester (writes acceptance tests first, then checks the result):"; worker TESTER
+  echo; echo "Reviewer (reviews the finished branch with fresh eyes; always Claude Code, for its review skills):"
+  pick SF_REVIEWER_MODEL "  model:" "${CLAUDE_MODELS[@]}"; pick SF_REVIEWER_EFFORT "  effort:" "${CLAUDE_EFFORTS[@]}"
   echo; echo "Git agent (always Claude Code, so the push/PR permission gate works):"
   pick SF_GIT_MODEL "  model:" "${CLAUDE_MODELS[@]}"
   echo
@@ -113,7 +116,7 @@ mkdir -p "$CONF_DIR"
 {
   echo "# Written by $SF/install.sh. Re-run it to change these."
   for v in SF_ORCH_MODEL SF_ORCH_EFFORT SF_CODER_CLI SF_CODER_MODEL SF_CODER_EFFORT SF_CODER_CMD \
-           SF_TESTER_CLI SF_TESTER_MODEL SF_TESTER_EFFORT SF_TESTER_CMD SF_GIT_MODEL; do
+           SF_TESTER_CLI SF_TESTER_MODEL SF_TESTER_EFFORT SF_TESTER_CMD SF_REVIEWER_MODEL SF_REVIEWER_EFFORT SF_GIT_MODEL; do
     printf '%s=%q\n' "$v" "${!v}"
   done
 } > "$CONF"
@@ -129,7 +132,8 @@ Factory repo: \`$SF\`
 |---|---|---|
 | coder | \`$SF/roles/coder.md\` | \`$(cmd_for CODER)\` |
 | tester | \`$SF/roles/tester.md\` | \`$(cmd_for TESTER)\` |
-| git | none (it runs as the \`git\` agent; put \`commit\` or \`ship\` mode at the top of its task file) | \`$SF/bin/sf-run claude --agent git --model $SF_GIT_MODEL --effort low --settings $SF/claude/settings.json\` |
+| reviewer | none (it runs as the \`reviewer\` agent) | \`$SF/bin/sf-run claude --agent reviewer --model $SF_REVIEWER_MODEL --effort $SF_REVIEWER_EFFORT --settings $SF/claude/settings.json\` |
+| git | none (it runs as the \`git\` agent; put \`setup\`, \`commit\` or \`ship\` mode at the top of its task file) | \`$SF/bin/sf-run claude --agent git --model $SF_GIT_MODEL --effort low --settings $SF/claude/settings.json\` |
 EOF
 
 link() { # link SRC DST -> symlink, never replacing a real file
