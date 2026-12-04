@@ -41,11 +41,19 @@ For "address review comments on PR #N", read the comments with `gh`, find that P
 
 ## Worker launch commands
 
-| Role | Command (cwd = request worktree) | Model |
+Write each brief to a task file **outside the repo**: `${TMPDIR:-/tmp}/sf/<slug>/<n>-<role>.md`. Then spawn the worker in a pane beside you:
+
+```sh
+rex do ~/.agents/skills/rex-teams/scripts/spawn.lua name=<role>-<n> cwd=<request worktree> task=<task file> split=right command="<command>"
+```
+
+| Role | `command=` | Model |
 |---|---|---|
-| coder | `codex -p sf-coder "<brief>"` | gpt-6.2-sol, medium effort |
-| tester | `codex -p sf-tester "<brief>"` | gpt-6.2-sol, medium effort |
-| git | `claude --agent git --model haiku --effort low --settings ~/Documents/software-factory/claude/settings.json "<mode>: <brief>"` | Haiku |
+| coder | `codex -p sf-coder` | gpt-6.2-sol, medium effort |
+| tester | `codex -p sf-tester` | gpt-6.2-sol, medium effort |
+| git | `claude --agent git --model haiku --effort low --settings /Users/kur0/Documents/software-factory/claude/settings.json` | Haiku (put `commit` or `ship` mode at the top of its task file) |
+
+rex-teams splits `command` on spaces and does not expand `~`, so paths inside it must be absolute. Send fix briefs to an open coder with the `message it with:` command that spawn printed. Close panes with the close command at the end of each report.
 
 ## Rules
 

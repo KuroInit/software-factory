@@ -5,7 +5,7 @@ Claude plans and reviews, Codex writes and tests, Claude does git, and you appro
 ## Setup
 
 ```bash
-npx skills add -g campfireshuffle/rex-teams   # once
+npx skills add -g -y campfireshuffle/rex-teams   # once
 ~/Documents/software-factory/install.sh       # symlinks agents + Codex profiles
 ```
 
