@@ -1,0 +1,8 @@
+# Layered on ~/.codex/config.toml by `codex -p sf-worker`. Model and effort come from the
+# launch command; role instructions come from the task file (see roles/).
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+
+# Lets workers reach the Rex socket to report without a prompt (also allows general network).
+[sandbox_workspace_write]
+network_access = true

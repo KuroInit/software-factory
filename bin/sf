@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Starts the orchestrator with the model chosen in install.sh. Run it in a Rex pane inside a repo.
+set -euo pipefail
+SF="$(cd "$(dirname "$(readlink "$0" || echo "$0")")/.." && pwd)"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/software-factory/config.sh"
+[ -f "$CONF" ] || { echo "sf: run $SF/install.sh first" >&2; exit 1; }
+# shellcheck disable=SC1090
+. "$CONF"
+exec claude --agent orchestrator --model "$SF_ORCH_MODEL" --effort "$SF_ORCH_EFFORT" --settings "$SF/claude/settings.json" "$@"

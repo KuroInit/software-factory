@@ -1,34 +1,36 @@
 # Software Factory
 
-Claude plans and reviews, Codex writes and tests, Claude does git, and you approve every commit, push and PR. Each worker runs in its own Rex pane through [rex-teams](https://github.com/campfireshuffle/rex-teams), so you can watch them.
+Claude plans and reviews, a coding CLI of your choice (Codex by default) writes and tests, Claude does git, and you approve every push and PR. Each worker runs in its own Rex pane through [rex-teams](https://github.com/campfireshuffle/rex-teams), so you can watch them.
 
 ## Setup
 
+Needs Rex, Claude Code, and whichever worker CLI you pick.
+
 ```bash
 npx skills add -g -y campfireshuffle/rex-teams   # once
-~/Documents/software-factory/install.sh       # links agents/skills, copies Codex profiles (re-run after editing them)
+git clone https://github.com/KuroInit/software-factory && software-factory/install.sh
 ```
 
-Add to `~/.zshrc`:
+`install.sh` asks which CLI and model each role uses, then links everything into place. Re-run it any time to change your answers; your previous answers are the defaults. `install.sh --defaults` skips the questions.
 
-```bash
-alias sf='claude --agent orchestrator --model opus --effort high --settings ~/Documents/software-factory/claude/settings.json'
-```
+Then run `sf` in a Rex pane inside any repo and describe the work. Or, from a Claude session already open in a Rex pane, type `/sf <request>`. That session becomes the orchestrator on whatever model it's using.
 
-Then run `sf` in a Rex pane inside any repo and describe the work.
+## Roles and what you can change
 
-Or, from any Claude session already open in a Rex pane, type `/sf <request>`. That session becomes the orchestrator. It uses whatever model the session is on, so switch with `/model opus` if needed. The git gate still holds, because the git agent always starts with `claude/settings.json`.
-
-## Agents, models, skills
-
-| Agent | Runs on | Model / effort | Defined in | Skills |
+| Role | Runs on | Default | Configurable | Instructions |
 |---|---|---|---|---|
-| orchestrator (plan + review) | Claude | Opus, high | `claude/agents/orchestrator.md` | grilling, domain-modeling, codebase-design, research, prototype, writing-for-agents, ponytail, ponytail-review, code-review, security-review, rex-teams |
-| coder | Codex | gpt-6.2-sol, medium | `codex/sf-coder.config.toml` | ponytail (ultra), tdd, diagnosing-bugs |
-| tester | Codex | gpt-6.2-sol, medium | `codex/sf-tester.config.toml` | tdd, ponytail (ultra), diagnosing-bugs |
-| git | Claude | Haiku, low | `claude/agents/git.md` | mattpocock-skills:pr |
+| orchestrator (plan + review) | Claude Code | Opus, high effort | model, effort | `claude/agents/orchestrator.md` |
+| coder | Codex, Claude Code, or any CLI | Codex gpt-6.2-sol, medium | CLI, model, effort | `roles/coder.md` |
+| tester | Codex, Claude Code, or any CLI | Codex gpt-6.2-sol, medium | CLI, model, effort | `roles/tester.md` |
+| git | Claude Code | Haiku | model | `claude/agents/git.md` |
 
-To change a model, edit the `model` line in that agent's file and the matching row in the orchestrator's launch table.
+The orchestrator and git agent stay on Claude Code because the plan/review loop runs on Claude Code subagent definitions, and the push/PR approval gate is a Claude Code permission file.
+
+Coder and tester instructions are plain Markdown in `roles/`. The orchestrator pastes the role file at the top of every task, so they work with any CLI. For a **custom** CLI, give the command that starts it interactively; rex-teams appends the task prompt as the last argument, and the worker must report back the way the task's rex-teams instructions say.
+
+Your answers are saved in `~/.config/software-factory/config.sh`. The launch commands the orchestrator uses are generated into `~/.config/software-factory/workers.md`.
+
+Skills the defaults use: ponytail and mattpocock-skills (grilling, tdd, code-review, pr, …). Without them the agents still run; they skip those steps.
 
 ## Flow
 
@@ -42,12 +44,12 @@ Nothing (plans, notes) is written into the repo. No commit or PR carries Claude 
 
 ## Human gate
 
-`claude/settings.json` applies to every session started with `--settings` pointing at it (`sf` and the git agent):
+`claude/settings.json` applies to `sf` and the git agent:
 - **Prompts you:** `git push`, `merge`, `rebase`, `reset`, `gh pr create` and `gh pr ready`.
 - **Denied:** `gh pr merge` and force-push.
 - **No prompt:** `git commit`. The "only on `sf/*` branches" rule is enforced by `git.md`, not by permissions.
 
-Don't start those sessions with `bypassPermissions`, because that skips the prompts. Codex workers run in `workspace-write` and are told never to touch git.
+Don't start those sessions with `bypassPermissions`, because that skips the prompts. Codex workers run in `workspace-write` with network access (needed to report to Rex). All workers are told never to touch git, but only Codex's sandbox limits where they can write.
 
 ## Not included
 

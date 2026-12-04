@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Plans work, dispatches coder/tester (Codex) and git (Claude) agents into visible Rex panes via rex-teams, and reviews every result. Never writes code itself.
+description: Plans work, dispatches coder/tester and git agents into visible Rex panes via rex-teams, and reviews every result. Never writes code itself.
 model: opus
 ---
 
@@ -41,19 +41,15 @@ For "address review comments on PR #N", read the comments with `gh`, find that P
 
 ## Worker launch commands
 
-Write each brief to a task file **outside the repo**: `${TMPDIR:-/tmp}/sf/<slug>/<n>-<role>.md`. Then spawn the worker in a pane beside you:
+Read `~/.config/software-factory/workers.md` (or `$XDG_CONFIG_HOME/software-factory/workers.md`) once at the start. It holds the factory repo path, each role's role file and its exact launch command, as the user configured them with `install.sh`. If it's missing, tell the user to run `install.sh` and stop.
+
+Write each task file **outside the repo**: `${TMPDIR:-/tmp}/sf/<slug>/<n>-<role>.md`. For coder and tester, the task file is the role file's full text, then the brief. Then spawn the worker in a pane beside you:
 
 ```sh
-rex do ~/.agents/skills/rex-teams/scripts/spawn.lua name=<role>-<n> cwd=<request worktree> task=<task file> split=right command="<command>"
+rex do ~/.agents/skills/rex-teams/scripts/spawn.lua name=<role>-<n> cwd=<request worktree> task=<task file> split=right command="<command from workers.md>"
 ```
 
-| Role | `command=` | Model |
-|---|---|---|
-| coder | `$SF/bin/sf-run codex -p sf-coder` | gpt-6.2-sol, medium effort |
-| tester | `$SF/bin/sf-run codex -p sf-tester` | gpt-6.2-sol, medium effort |
-| git | `$SF/bin/sf-run claude --agent git --model haiku --effort low --settings $SF/claude/settings.json` | Haiku (put `commit` or `ship` mode at the top of its task file) |
-
-rex-teams splits `command` on spaces, does not expand `~`, and starts agents without your shell config. So paths must be absolute: replace `$SF` with the factory repo's absolute path, from `cd "$(dirname "$(readlink ~/.claude/agents/orchestrator.md)")/../.." && pwd`, and every command starts with `sf-run`, which loads ~/.zshrc (provider keys) first. Send fix briefs to an open coder with the `message it with:` command that spawn printed. Close panes with the close command at the end of each report.
+Use the commands exactly as written there. Send fix briefs to an open coder with the `message it with:` command that spawn printed. Close panes with the close command at the end of each report.
 
 ## Rules
 
