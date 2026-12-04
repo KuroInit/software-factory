@@ -80,7 +80,9 @@ Don't start those sessions with `bypassPermissions`, because that skips the prom
 | `codex/sf-worker.config.toml` | **copy** in `~/.codex/` (Codex writes machine-local state into it; re-run `install.sh` after editing) |
 | `roles/*.md`, `bin/sf-run`, `claude/settings.json` | used in place |
 
-`bin/sf-run` starts each worker through an interactive zsh, because rex-teams starts panes without your shell config and the worker CLIs need their API keys from it.
+`bin/sf-run` starts each worker with your API keys, because rex-teams opens panes without your shell config:
+- If `~/.config/software-factory/env` exists, it loads only that file (`KEY=value` lines; `chmod 600` it). That's faster and skips anything noisy in your shell startup.
+- Otherwise it runs the worker through your login shell (`$SHELL -l -i`, for zsh and bash), so your usual startup files set the keys. Other shells run the worker directly.
 
 Generated per machine: `~/.config/software-factory/{config.sh,workers.md}` and `~/.local/state/sf/`. To uninstall, delete those, the symlinks above and `~/.codex/sf-worker.config.toml`.
 
