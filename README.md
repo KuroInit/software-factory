@@ -49,5 +49,5 @@ Don't start those sessions with `bypassPermissions`, because that skips the prom
 
 ## Not included
 
-- A docs agent (your existing `~/.codex/agents/document.toml` is still there for in-Codex use).
+- A docs agent.
 - Spawning on remote hosts (rex-teams limitation).
