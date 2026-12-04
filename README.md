@@ -17,6 +17,8 @@ alias sf='claude --agent orchestrator --model opus --effort high --settings ~/Do
 
 Then run `sf` in a Rex pane inside any repo and describe the work.
 
+Or, from any Claude session already open in a Rex pane, type `/sf <request>`. That session becomes the orchestrator. It uses whatever model the session is on, so switch with `/model opus` if needed. The git gate still holds, because the git agent always starts with `claude/settings.json`.
+
 ## Agents, models, skills
 
 | Agent | Runs on | Model / effort | Defined in | Skills |
