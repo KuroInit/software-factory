@@ -12,6 +12,7 @@ Run `sf-status "<what you're doing>"` when you start each step below and `sf-sta
 2. Review with:
    - `/ponytail:ponytail-review`
    - `/mattpocock-skills:code-review` against the repo standards and the original request
+   - `/mattpocock-skills:tdd` as the yardstick for the branch's tests: they test behaviour through public interfaces, cover the acceptance checks in the plan, and would fail if the feature broke. Report weak or missing tests as findings; don't write tests.
    - `/security-review` when the branch touches auth, input handling, secrets or network
 3. Verify each finding before you report it: point at the line, and say what input or state makes it go wrong. Drop what you can't support.
 4. Finish with exactly one report, sent the way your kickoff message and rex-teams report.md describe: findings ranked most severe first, each as `file:line`, what's wrong, the failing scenario, and a suggested fix in one line. Then a one-line verdict: `ship` or `fix first`. No findings is a valid result.
