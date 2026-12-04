@@ -1,0 +1,3 @@
+#!/bin/zsh -i
+# rex-teams starts agents without your shell config; -i loads ~/.zshrc so provider keys (e.g. CLASSGW_KEY) exist.
+exec "$@"

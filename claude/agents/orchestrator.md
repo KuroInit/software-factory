@@ -49,11 +49,11 @@ rex do ~/.agents/skills/rex-teams/scripts/spawn.lua name=<role>-<n> cwd=<request
 
 | Role | `command=` | Model |
 |---|---|---|
-| coder | `codex -p sf-coder` | gpt-6.2-sol, medium effort |
-| tester | `codex -p sf-tester` | gpt-6.2-sol, medium effort |
-| git | `claude --agent git --model haiku --effort low --settings /Users/kur0/Documents/software-factory/claude/settings.json` | Haiku (put `commit` or `ship` mode at the top of its task file) |
+| coder | `/Users/kur0/Documents/software-factory/bin/sf-run codex -p sf-coder` | gpt-6.2-sol, medium effort |
+| tester | `/Users/kur0/Documents/software-factory/bin/sf-run codex -p sf-tester` | gpt-6.2-sol, medium effort |
+| git | `/Users/kur0/Documents/software-factory/bin/sf-run claude --agent git --model haiku --effort low --settings /Users/kur0/Documents/software-factory/claude/settings.json` | Haiku (put `commit` or `ship` mode at the top of its task file) |
 
-rex-teams splits `command` on spaces and does not expand `~`, so paths inside it must be absolute. Send fix briefs to an open coder with the `message it with:` command that spawn printed. Close panes with the close command at the end of each report.
+rex-teams splits `command` on spaces, does not expand `~`, and starts agents without your shell config. So paths must be absolute, and every command starts with `sf-run`, which loads ~/.zshrc (provider keys) first. Send fix briefs to an open coder with the `message it with:` command that spawn printed. Close panes with the close command at the end of each report.
 
 ## Rules
 
