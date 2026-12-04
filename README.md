@@ -35,12 +35,20 @@ Skills the defaults use: ponytail and mattpocock-skills (grilling, tdd, code-rev
 ## Flow
 
 1. The orchestrator plans subtasks. You approve the plan, and you get a macOS notification whenever it's waiting on you.
-2. It creates one worktree per request (`../<repo>-wt/<slug>` on branch `sf/<slug>`, from a freshly fetched origin).
-3. Each subtask runs in order: fresh coder pane → fresh tester pane → light review → git commit. Up to 3 fix rounds go back to the same coder pane, then it asks you.
+2. It creates one worktree per request (`../<repo>-wt/<slug>` on branch `sf/<slug>`, from a freshly fetched origin) and runs the repo's setup command there. Env files are copied in only if you approve them in the plan.
+3. Each subtask runs in order:
+   - **contract:** the tester writes failing tests from the acceptance check, before any code exists;
+   - **code:** the coder makes them pass without editing them;
+   - **verify:** the same tester runs the checks and exercises the real behaviour;
+   - **review**, then a git commit.
+
+   Fix rounds 1–2 go back to the same coder, round 3 to a fresh one, then it asks you.
 4. A full review runs on the whole branch. Then git pushes once and opens a **draft** PR. You mark it ready and you merge.
 5. "Address comments on PR #N" reruns the same cycle on that PR's worktree. Worktrees for merged or closed PRs are removed the next time `sf` starts.
 
-Nothing (plans, notes) is written into the repo. No commit or PR carries Claude attribution.
+The plan, its progress and the worker task files live in `~/.local/state/sf/<repo>/<slug>/`, never in the repo. If the orchestrator crashes, start `sf` again in the repo and it offers to resume. No commit or PR carries Claude attribution.
+
+Tip: run the tester on a different model or vendor from the coder (re-run `install.sh`), so the two don't share blind spots.
 
 ## Human gate
 
