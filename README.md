@@ -11,7 +11,7 @@ npx skills add -g -y campfireshuffle/rex-teams   # once
 git clone https://github.com/KuroInit/software-factory && software-factory/install.sh
 ```
 
-`install.sh` asks which CLI and model each role uses, then links everything into place. Re-run it any time to change your answers; your previous answers are the defaults. `install.sh --defaults` skips the questions.
+`install.sh` lets you pick each role's CLI, model and effort from lists (arrow keys or j/k, Enter), then links everything into place. Re-run it any time to change your answers; your previous answers are the defaults. `install.sh --defaults` skips the questions.
 
 ## Use
 
