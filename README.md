@@ -32,8 +32,8 @@ Coming from the first version (an `alias sf=...` in your shell config and `~/.co
 | Role | Runs on | Default | Configurable | Instructions |
 |---|---|---|---|---|
 | orchestrator (plan + review) | Claude Code | Opus, high effort | model, effort | `claude/agents/orchestrator.md` |
-| coder | Codex, Claude Code, or any CLI | Codex gpt-6.2-sol, medium | CLI, model, effort | `roles/coder.md` |
-| tester | Codex, Claude Code, or any CLI | Codex gpt-6.2-sol, medium | CLI, model, effort | `roles/tester.md` |
+| coder | Codex, Claude Code, pi, or any CLI | Codex gpt-6.2-sol, medium | CLI, model, effort | `roles/coder.md` |
+| tester | Codex, Claude Code, pi, or any CLI | Codex gpt-6.2-sol, medium | CLI, model, effort | `roles/tester.md` |
 | git | Claude Code | Haiku | model | `claude/agents/git.md` |
 
 The orchestrator and git agent stay on Claude Code because the plan/review loop runs on Claude Code subagent definitions, and the push/PR approval gate is a Claude Code permission file.
@@ -69,7 +69,7 @@ Tip: run the tester on a different model or vendor from the coder (re-run `insta
 - **Denied:** `gh pr merge` and force-push.
 - **No prompt:** `git commit`. The "only on `sf/*` branches" rule is enforced by `git.md`, not by permissions.
 
-Don't start those sessions with `bypassPermissions`, because that skips the prompts. Codex workers run in `workspace-write` with network access (needed to report to Rex). All workers are told never to touch git, but only Codex's sandbox limits where they can write.
+Don't start those sessions with `bypassPermissions`, because that skips the prompts. Codex workers run in `workspace-write` with network access (needed to report to Rex). All workers are told never to touch git, but only Codex's sandbox limits where they can write. [pi](https://github.com/badlogic/pi-mono) has no sandbox or approval prompts: a pi worker can run any command as you.
 
 ## Files
 

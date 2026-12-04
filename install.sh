@@ -51,6 +51,10 @@ pick() { # pick VAR "label" opt...  -> list you move through with up/down (or j/
 CLAUDE_MODELS=(opus fable sonnet haiku)
 CLAUDE_EFFORTS=(low medium high xhigh max)
 CODEX_EFFORTS=(low medium high xhigh max ultra) # shortcut: same list for every model; a few cheap models top out at max
+PI_EFFORTS=(off minimal low medium high xhigh max)
+pi_models() { # provider/model ids from pi's own list (only providers you've set up appear)
+  command -v pi >/dev/null && pi --list-models </dev/null 2>/dev/null | awk 'NR > 1 && NF >= 2 { print $1 "/" $2 }'
+}
 codex_models() { # visible models from Codex's own catalog, so new ones show up without editing this file
   { command -v codex >/dev/null && command -v python3 >/dev/null && codex debug models 2>/dev/null | python3 -c '
 import json, sys
@@ -61,15 +65,20 @@ worker() { # worker CODER|TESTER  -> asks for that role's CLI, model, effort
   local R="$1" r; r=$(echo "$1" | tr 'A-Z' 'a-z')
   local cli="SF_${R}_CLI" prev
   prev="${!cli}"
-  pick "$cli" "  CLI:" codex claude custom
+  pick "$cli" "  CLI:" codex claude pi custom
   if [ "${!cli}" != "$prev" ]; then # switching CLI: previous model name won't apply
-    case "${!cli}" in codex) printf -v "SF_${R}_MODEL" gpt-6.2-sol ;; claude) printf -v "SF_${R}_MODEL" sonnet ;; esac
+    printf -v "SF_${R}_EFFORT" medium # every CLI has medium; e.g. codex "ultra" is not a pi level
+    case "${!cli}" in codex) printf -v "SF_${R}_MODEL" gpt-6.2-sol ;; claude) printf -v "SF_${R}_MODEL" sonnet ;; pi) printf -v "SF_${R}_MODEL" '%s' '' ;; esac
   fi
   case "${!cli}" in
     codex)  pick "SF_${R}_MODEL" "  $r model:" $(codex_models)
             pick "SF_${R}_EFFORT" "  $r effort:" "${CODEX_EFFORTS[@]}" ;;
     claude) pick "SF_${R}_MODEL" "  $r model:" "${CLAUDE_MODELS[@]}"
             pick "SF_${R}_EFFORT" "  $r effort:" "${CLAUDE_EFFORTS[@]}" ;;
+    pi)     local pm; pm=$(pi_models) || true
+            [ -n "$pm" ] || { echo "  pi isn't installed or has no models set up; run 'pi' once to log in, then re-run this." >&2; exit 1; }
+            pick "SF_${R}_MODEL" "  $r model:" $pm
+            pick "SF_${R}_EFFORT" "  $r thinking:" "${PI_EFFORTS[@]}" ;;
     custom) echo "  The task prompt is appended as the last argument. Use absolute paths (no ~)."
             ask "SF_${R}_CMD" "  $r command" ;;
     *) echo "unknown CLI for $r: ${!cli}" >&2; exit 1 ;;
@@ -81,6 +90,7 @@ cmd_for() { # cmd_for CODER|TESTER -> launch command for rex-teams spawn.lua
   case "${!cli}" in
     codex)  echo "$SF/bin/sf-run codex -p sf-worker -m ${!m} -c model_reasoning_effort=${!e}" ;;
     claude) echo "$SF/bin/sf-run claude --model ${!m} --effort ${!e} --permission-mode acceptEdits" ;;
+    pi)     echo "$SF/bin/sf-run pi --model ${!m} --thinking ${!e}" ;;
     custom) [ -n "${!c}" ] || { echo "SF_${R}_CMD is empty" >&2; exit 1; }
             echo "$SF/bin/sf-run ${!c}" ;;
   esac
