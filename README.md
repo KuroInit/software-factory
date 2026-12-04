@@ -6,7 +6,7 @@ Claude plans and reviews, Codex writes and tests, Claude does git, and you appro
 
 ```bash
 npx skills add -g -y campfireshuffle/rex-teams   # once
-~/Documents/software-factory/install.sh       # symlinks agents + Codex profiles
+~/Documents/software-factory/install.sh       # links agents/skills, copies Codex profiles (re-run after editing them)
 ```
 
 Add to `~/.zshrc`:

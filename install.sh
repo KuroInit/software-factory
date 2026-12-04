@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Symlinks the factory into ~/.claude and ~/.codex. Safe to re-run; never overwrites a real file.
+# Symlinks Claude agents/skills into ~/.claude and copies Codex profiles into ~/.codex. Safe to re-run.
 set -euo pipefail
 SF="$(cd "$(dirname "$0")" && pwd)"
 
@@ -14,6 +14,11 @@ link() {
 
 for f in "$SF"/claude/agents/*.md; do link "$f" "$HOME/.claude/agents/$(basename "$f")"; done
 for d in "$SF"/claude/skills/*/; do link "${d%/}" "$HOME/.claude/skills/$(basename "$d")"; done
-for f in "$SF"/codex/*.config.toml; do link "$f" "${CODEX_HOME:-$HOME/.codex}/$(basename "$f")"; done
+# Copied, not linked: Codex writes machine-local state (hook trust hashes) into the profile it loads.
+# Re-run after editing a profile; Codex re-asks to trust hooks once afterwards.
+for f in "$SF"/codex/*.config.toml; do
+  dst="${CODEX_HOME:-$HOME/.codex}/$(basename "$f")"
+  mkdir -p "$(dirname "$dst")"; rm -f "$dst"; cp "$f" "$dst" && echo "copied $dst"
+done
 
 [ -d "$HOME/.agents/skills/rex-teams" ] || echo "note: rex-teams not installed: npx skills add -g campfireshuffle/rex-teams"
