@@ -4,7 +4,7 @@ Claude plans and reviews, a coding CLI of your choice (Codex by default) writes 
 
 ## Setup
 
-Needs Rex, Claude Code, and whichever worker CLI you pick.
+Needs Rex, Claude Code, `gh` (logged in), and whichever worker CLI you pick. macOS for the waiting-on-you notifications.
 
 ```bash
 npx skills add -g -y campfireshuffle/rex-teams   # once
@@ -13,7 +13,19 @@ git clone https://github.com/KuroInit/software-factory && software-factory/insta
 
 `install.sh` asks which CLI and model each role uses, then links everything into place. Re-run it any time to change your answers; your previous answers are the defaults. `install.sh --defaults` skips the questions.
 
-Then run `sf` in a Rex pane inside any repo and describe the work. Or, from a Claude session already open in a Rex pane, type `/sf <request>`. That session becomes the orchestrator on whatever model it's using.
+## Use
+
+- `sf` in a Rex pane inside any repo, then describe the work. `sf` is linked into `~/.local/bin`, so that must be on your `PATH`.
+- Or `/sf <request>` from a Claude session already open in a Rex pane. That session becomes the orchestrator on whatever model it's using, and it tells you if that isn't the model you configured.
+- `/sf address comments on PR #N` reworks an existing PR.
+
+## Upgrade
+
+```bash
+git -C software-factory pull && software-factory/install.sh
+```
+
+Coming from the first version (an `alias sf=...` in your shell config and `~/.codex/sf-coder.config.toml` / `sf-tester.config.toml`): delete that alias and those two files. `bin/sf` and the shared `sf-worker` profile replace them.
 
 ## Roles and what you can change
 
@@ -59,7 +71,22 @@ Tip: run the tester on a different model or vendor from the coder (re-run `insta
 
 Don't start those sessions with `bypassPermissions`, because that skips the prompts. Codex workers run in `workspace-write` with network access (needed to report to Rex). All workers are told never to touch git, but only Codex's sandbox limits where they can write.
 
+## Files
+
+| In this repo | Installed as |
+|---|---|
+| `claude/agents/*.md`, `claude/skills/sf/` | symlinks in `~/.claude/agents/`, `~/.claude/skills/` |
+| `bin/sf` | symlink `~/.local/bin/sf` |
+| `codex/sf-worker.config.toml` | **copy** in `~/.codex/` (Codex writes machine-local state into it; re-run `install.sh` after editing) |
+| `roles/*.md`, `bin/sf-run`, `claude/settings.json` | used in place |
+
+`bin/sf-run` starts each worker through an interactive zsh, because rex-teams starts panes without your shell config and the worker CLIs need their API keys from it.
+
+Generated per machine: `~/.config/software-factory/{config.sh,workers.md}` and `~/.local/state/sf/`. To uninstall, delete those, the symlinks above and `~/.codex/sf-worker.config.toml`.
+
 ## Not included
 
 - A docs agent.
+- Running subtasks in parallel (deliberately sequential: one worktree, one commit per subtask).
+- An orchestrator or git agent on anything but Claude Code.
 - Spawning on remote hosts (rex-teams limitation).
